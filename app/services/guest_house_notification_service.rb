@@ -13,9 +13,16 @@ class GuestHouseNotificationService
       booking,
       event_type: "new_booking",
       title: "New guest house booking",
-      message: "#{booking.requester_name} submitted #{booking.booking_reference_label} for #{booking.guest_house.name}.",
+      message: new_booking_admin_message(booking),
       actor: booking.user
     )
+  end
+
+  def self.new_booking_admin_message(booking)
+    guests = booking.external_booking? ? booking.guest_house_booking_guests.map(&:full_name).compact_blank : []
+    stay = "#{booking.booking_date.strftime('%d %b %Y')} #{booking.checkin_label} to #{booking.effective_checkout_date.strftime('%d %b %Y')} #{booking.checkout_label}"
+    message = "#{booking.requester_summary} submitted #{booking.booking_reference_label} for #{booking.guest_house.name} (#{booking.booking_for_label}), #{stay}, #{booking.rooms_count} room(s)."
+    guests.any? ? "#{message} Guests: #{guests.join(', ')}." : message
   end
 
   def self.booking_accepted(booking)
@@ -216,7 +223,7 @@ class GuestHouseNotificationService
         booking_reference: booking.booking_reference_label,
         guest_house: booking.guest_house&.name,
         booking_for: booking.booking_for_label,
-        booked_by: booking.requester_name,
+        booked_by: booking.requester_summary,
         employee_code: booking.user&.employee_code,
         mobile_no: booking.requester_mobile,
         guest_name: guests.presence&.join(", ") || booking.requester_name,
@@ -236,7 +243,11 @@ class GuestHouseNotificationService
     Rails.logger.warn("Guest house notification email failed for booking #{booking&.id}: #{e.message}")
   end
 
+  # Links in mails point at APP_URL (e.g. https://kra.pgplindia.co.in) when set.
   def self.mail_url_options
+    app_url = ENV["APP_URL"].presence && URI.parse(ENV["APP_URL"])
+    return { host: app_url.host, protocol: app_url.scheme, port: app_url.port == app_url.default_port ? nil : app_url.port }.compact if app_url&.host
+
     Rails.application.config.action_mailer.default_url_options || {}
   end
 

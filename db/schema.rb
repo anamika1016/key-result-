@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_18_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -854,6 +854,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_100000) do
     t.string "partner_company"
     t.string "partner_name"
     t.string "partner_mobile"
+    t.string "partner_designation"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["employee_code"], name: "index_users_on_employee_code"
     t.index ["partner_company"], name: "index_users_on_partner_company"
