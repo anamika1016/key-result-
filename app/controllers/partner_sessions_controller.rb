@@ -28,7 +28,7 @@ class PartnerSessionsController < ApplicationController
 
   def partner_user_for(fields)
     partner_code = fields[:partner].code
-    account_code = "#{partner_code}-#{fields[:emp_code].strip}"
+    account_code = "#{partner_code}-#{fields[:emp_code].strip}".upcase
     email = fields[:email].strip.downcase
 
     user = User.find_by(partner_company: partner_code, employee_code: account_code)
