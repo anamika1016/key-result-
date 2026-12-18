@@ -65,7 +65,12 @@ class User < ApplicationRecord
   end
 
   def display_name
-    mapped_employee_detail&.employee_name.presence || email
+    mapped_employee_detail&.employee_name.presence || partner_name.presence || email
+  end
+
+  # Company this user belongs to: a partner company code for partner accounts, else this portal's company.
+  def company_code
+    partner_company.presence || GuestHousePartners.company_code
   end
 
   def self.find_for_database_authentication(warden_conditions)

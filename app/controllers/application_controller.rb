@@ -4,10 +4,24 @@ class ApplicationController < ActionController::Base
   before_action :set_dashboard_active
   before_action :process_help_desk_escalations
   before_action :configure_permitted_parameters, if: :devise_controller?
+  before_action :restrict_partner_users
 
   helper_method :has_l1_responsibilities?, :has_l2_responsibilities?, :helpdesk_reviewer?, :current_financial_year_label, :normalize_financial_year, :financial_year_options, :display_financial_year, :display_financial_year_short, :database_financial_year_value
 
   private
+
+  # Pages an employee of a partner company (signed in over a partner link) may use.
+  PARTNER_ALLOWED_CONTROLLERS = %w[
+    guest_house_bookings guest_house_booking_guests guest_house_notifications
+    partner_sessions settings
+  ].freeze
+
+  def restrict_partner_users
+    return unless user_signed_in? && current_user.partner_company.present?
+    return if devise_controller? || PARTNER_ALLOWED_CONTROLLERS.include?(controller_name)
+
+    redirect_to guest_house_bookings_path
+  end
 
   def set_dashboard_active
     @dashboard_active = SystemSetting.dashboard_active?

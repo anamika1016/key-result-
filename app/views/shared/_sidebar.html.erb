@@ -172,6 +172,8 @@
       <nav class="hs-accordion-group p-3 w-full flex flex-col flex-wrap" data-hs-accordion-always-open>
         <ul class="flex flex-col space-y-1">
 
+          <% partner_user = current_user.partner_company.present? %>
+          <% unless partner_user %>
           <!-- Dashboard - Show for all roles -->
             <li class="hs-accordion" id="dashboard-accordion">
               <%= link_to dashboard_path, class: "flex items-center gap-x-3.5 py-2 px-2.5 #{'bg-gray-100' if current_page?(dashboard_path)} text-base text-gray-800 rounded-lg" do %>
@@ -279,6 +281,7 @@
               <% end %>
             </li>
           <% end %>
+          <% end %>
           <li>
             <% guest_house_menu_open = %w[guest_house_bookings guest_houses guest_house_notifications].include?(controller_name) %>
             <% guest_house_unread_count = current_user.guest_house_notifications.unread.count %>
@@ -344,6 +347,7 @@
               </ul>
             </details>
           </li>
+          <% unless partner_user %>
           <li>
             <%
               help_desk_user_badge_count = help_desk_user_action_count
@@ -418,6 +422,8 @@
             </details>
           </li>
 
+
+          <% end %>
 
           <!-- Settings - Show for all roles -->
           <li class="hs-accordion" id="settings-accordion">
